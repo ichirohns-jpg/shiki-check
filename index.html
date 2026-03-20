@@ -1,0 +1,340 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>住まいと暮らしチェック（志木モデル）</title>
+<style>
+body{
+font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
+background:#f7f6f2;
+margin:0;
+color:#333;
+}
+.container{
+max-width:720px;
+margin:auto;
+padding:24px;
+}
+.card{
+background:#ffffff;
+border-radius:18px;
+padding:24px;
+box-shadow:0 6px 18px rgba(0,0,0,0.08);
+margin-bottom:24px;
+}
+h1{
+font-size:32px;
+line-height:1.4;
+margin-bottom:16px;
+}
+h2{
+font-size:28px;
+margin-top:36px;
+margin-bottom:12px;
+}
+h3{
+font-size:24px;
+margin-top:28px;
+margin-bottom:10px;
+}
+p{
+font-size:22px;
+line-height:1.9;
+margin:8px 0;
+}
+button{
+width:100%;
+padding:26px;
+font-size:30px;
+border:none;
+border-radius:16px;
+margin-top:16px;
+}
+.yes{background:#ef9a9a;color:#fff;}
+.no{background:#a5d6a7;color:#fff;}
+.start{background:#90caf9;color:#fff;}
+.back{background:#ccc;color:#fff;}
+.restart{background:#555;color:#fff;}
+.progress{
+font-size:20px;
+margin-bottom:10px;
+}
+.domain{
+font-size:20px;
+color:#666;
+margin-bottom:10px;
+}
+.bar{
+height:22px;
+background:#e0e0e0;
+border-radius:12px;
+margin:8px 0 16px 0;
+overflow:hidden;
+}
+.barInner{
+height:100%;
+background:#ffcc80;
+}
+.linkBox{
+display:block;
+padding:18px;
+border-radius:14px;
+background:#e3f2fd;
+font-size:22px;
+margin-top:12px;
+text-decoration:none;
+color:#1565c0;
+}
+.tel{
+display:block;
+padding:20px;
+border-radius:14px;
+background:#fff3e0;
+font-size:24px;
+margin-top:12px;
+text-decoration:none;
+color:#e65100;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div id="app" class="card"></div>
+</div>
+
+<script>
+
+const questions=[
+{key:"house",domain:"住宅・相続",text:"庭の手入れや外回りの片付けを、以前より負担に感じることがある"},
+{key:"house",domain:"住宅・相続",text:"家の中に、数年以上使っていない部屋や物置状態の場所がある"},
+{key:"house",domain:"住宅・相続",text:"この家を将来どうするか（譲る・売る等）について、家族との話し合いが不足している"},
+{key:"house",domain:"住宅・相続",text:"家の権利証や土地の境界に関する書類が、どこにあるかすぐには分からない"},
+{key:"house",domain:"住宅・相続",text:"今の家にあと何年住み続けるか、具体的なイメージが持てていない"},
+
+{key:"isolation",domain:"人間関係・孤立",text:"近所に、ちょっとした困りごとを気軽に頼める相手がいない"},
+{key:"isolation",domain:"人間関係・孤立",text:"家族や親戚と連絡を取り合うのは、数ヶ月に一度あるかないかだ"},
+{key:"isolation",domain:"人間関係・孤立",text:"地域の行事や趣味の集まりなど、外出の機会が以前より減っている"},
+{key:"isolation",domain:"人間関係・孤立",text:"1日のうち、誰とも一言も会話をしない日がよくある"},
+{key:"isolation",domain:"人間関係・孤立",text:"体調が悪くなった時や困った時に、すぐ連絡できる相手がいない"},
+
+{key:"life",domain:"生活機能",text:"重い買い物袋を持って歩くのが、以前より疲れやすくなった"},
+{key:"life",domain:"生活機能",text:"部屋の段差やつまずきなど、家の作りが不便だと感じることが増えた"},
+{key:"life",domain:"生活機能",text:"ゴミ出しや日々の掃除など、当たり前の家事が少し面倒になり始めている"},
+{key:"life",domain:"生活機能",text:"電球交換や簡単な修繕など、家の維持管理を後回しにしている"},
+{key:"life",domain:"生活機能",text:"以前に比べて、家の中で過ごす時間が長くなり、外に出るのが億劫（おっくう）だ"},
+
+{key:"health",domain:"健康",text:"以前より「疲れが取れにくい」「体が重い」と感じることが増えた"},
+{key:"health",domain:"健康",text:"食事の準備が面倒で、簡単なものや同じような献立で済ませがちだ"},
+{key:"health",domain:"健康",text:"以前より、物忘れやうっかりが少し増えたと感じる"},
+{key:"health",domain:"健康",text:"以前は楽しかった外出や趣味に対して、以前ほど関心が持てなくなった"},
+{key:"health",domain:"健康",text:"毎日飲んでいる薬の数が増えて、飲み忘れや管理に不安を感じ始めている"},
+
+{key:"money",domain:"お金",text:"通帳の記帳や、光熱費・税金の支払い管理を少し負担に感じている"},
+{key:"money",domain:"お金",text:"屋根や水回りの修理など、家の維持にかかる将来の費用が不安だ"},
+{key:"money",domain:"お金",text:"将来、入院や施設入所が必要になった時の費用について、目処が立っていない"},
+{key:"money",domain:"お金",text:"通帳や印鑑の保管場所を、自分以外の誰も把握していない"},
+{key:"money",domain:"お金",text:"知らない電話や訪問販売など、お金のトラブルが自分にも起きそうで怖い"},
+
+{key:"ending",domain:"終活",text:"急に体調を崩した時の「第一連絡先」を、家族や周囲と共有できていない"},
+{key:"ending",domain:"終活",text:"家にある荷物や家財道具の整理が、まだあまり進んでいない"},
+{key:"ending",domain:"終活",text:"自分の希望（医療や介護、家の処分等）を書き残したものが、まだ何もない"},
+{key:"ending",domain:"終活",text:"体力が落ちたとき、今の家に住み続けるか住み替えるかの判断を先送りにしている"},
+{key:"ending",domain:"終活",text:"これからの自分や家のことについて、気軽に相談できる専門家や知人がいない"}
+]
+
+let idx=0
+let answers=JSON.parse(localStorage.getItem("shiki_dx_answers")||"[]")
+
+function save(){localStorage.setItem("shiki_dx_answers",JSON.stringify(answers))}
+
+function startScreen(){
+
+let contBtn=""
+if(answers.length>0){
+idx=answers.length
+contBtn=`<button class="start" onclick="renderQ()">つづきから</button>`
+}
+
+app.innerHTML=`
+<h1>住まいと暮らしチェック</h1>
+<p>
+このチェックは、住まい・健康・人とのつながり・生活・お金・終活などの変化に早く気づくためのものです。<br><br>
+空き家は突然生まれるものではなく、暮らしの変化が重なって起きます。<br><br>
+点数をつけることよりも、これからの安心のために小さな行動につなげることを大切にしています。
+</p>
+${contBtn}
+<button class="start" onclick="restart()">最初からはじめる</button>
+`
+}
+
+function renderQ(){
+const q=questions[idx]
+app.innerHTML=`
+<div class="progress">${idx+1} / 30</div>
+<div class="domain">${q.domain}</div>
+<p>${q.text}</p>
+<button class="yes" onclick="ans(1)">はい</button>
+<button class="no" onclick="ans(0)">いいえ</button>
+<button class="back" onclick="back()">戻る</button>
+`
+}
+
+function ans(v){
+answers[idx]=v
+idx++
+save()
+if(idx<questions.length){renderQ()}else{showResult()}
+}
+
+function back(){
+if(idx>0){
+idx--
+answers.pop()
+save()
+renderQ()
+}
+}
+
+function calcResult(){
+
+let scores={house:0,isolation:0,life:0,health:0,money:0,ending:0}
+questions.forEach((q,i)=>{scores[q.key]+=answers[i]||0})
+let total=answers.reduce((a,b)=>a+(b||0),0)
+
+let sorted=Object.entries(scores)
+.filter(e=>e[1]>0)
+.sort((a,b)=>b[1]-a[1])
+
+let state=""
+if(total<=4) state="今はおおむね安心"
+else if(total<=9) state="少し気になるところあり"
+else if(total<=14) state="見直しのタイミング"
+else state="早めに相談を考えたい状態"
+
+return {scores,total,sorted,state}
+}
+
+function showResult(){
+
+let r=calcResult()
+
+let html=`<h1>結果</h1>
+
+<h2>今の状態</h2>
+<p>${r.state}（参考：${r.total}点）</p>
+<p>
+いま大切なのは、点数そのものではなく、変化に早く気づくことです。<br>
+住まいの問題は、健康・人とのつながり・生活・お金・終活と重なって現れます。<br>
+空き家は突然生まれるのではなく、暮らしの小さな変化の積み重ねから始まります。
+</p>
+
+<h2>気になる分野</h2>
+`
+
+r.sorted.forEach(s=>{
+let label=questions.find(q=>q.key===s[0]).domain
+let txt=""
+if(s[0]==="house") txt="住まいの将来や書類整理は、暮らしの安心とつながります"
+if(s[0]==="isolation") txt="人とのつながりは、支援や安心の土台になります"
+if(s[0]==="life") txt="生活のしやすさは、住み続ける力に影響します"
+if(s[0]==="health") txt="体調の変化は、住まい方の選択にも関係します"
+if(s[0]==="money") txt="費用の見通しは、住まいの判断に関わります"
+if(s[0]==="ending") txt="将来の希望整理は、家族の安心につながります"
+
+html+=`
+<p>${label}：${s[1]}点</p>
+<div class="bar"><div class="barInner" style="width:${s[1]*20}%"></div></div>
+<p>${txt}</p>
+`
+})
+
+let risks=[]
+r.sorted.forEach(s=>{
+if(s[0]==="house"){
+risks.push("住まいの修繕や整理が後回しになりやすくなる")
+risks.push("家族の判断負担が大きくなる")
+risks.push("書類不明などで手続きが難しくなる")
+}
+if(s[0]==="isolation"){
+risks.push("困った時に相談が遅れやすくなる")
+risks.push("体調変化に気づきにくくなる")
+}
+if(s[0]==="life"){
+risks.push("家事や外出の負担が増える")
+risks.push("家の維持管理が難しくなる")
+}
+if(s[0]==="health"){
+risks.push("生活リズムが不安定になりやすい")
+risks.push("薬の管理や通院負担が増える")
+}
+if(s[0]==="money"){
+risks.push("修繕判断を先送りしやすくなる")
+risks.push("生活費や費用への不安が高まる")
+}
+if(s[0]==="ending"){
+risks.push("いざという時に家族が迷いやすい")
+risks.push("住まいの判断が遅れやすい")
+}
+})
+
+risks=risks.slice(0,6)
+
+html+=`<h2>このままだと起きやすい変化</h2>`
+risks.forEach(v=>{html+=`<p>・${v}</p>`})
+html+=`<p>空き家予防は、暮らしの変化に早めに対応することから始まります。</p>`
+
+html+=`<h2>最初の一歩</h2>
+<p>・家族や身近な人に一度話してみる</p>
+<p>・連絡先や大切な書類の場所を確認する</p>
+<p>・地域包括支援センターに相談してみる</p>
+<p>一人で抱え込まず、小さな一歩からで大丈夫です。</p>
+
+<h2>相談先</h2>
+<p>どこに相談すればよいか分からない時も、ここからで大丈夫です。</p>
+
+<a class="tel" href="tel:0484718201">志木市高齢者あんしん相談センター（中央） 048-471-8201</a>
+<a class="tel" href="tel:0484713555">志木市高齢者あんしん相談センター（南部） 048-471-3555</a>
+<a class="tel" href="tel:0484714165">志木市高齢者あんしん相談センター（北部） 048-471-4165</a>
+
+<h2>関連リンク</h2>
+`
+
+let riskLinks=[]
+if(r.sorted.length>0){
+if(r.sorted[0][0]==="house"){
+riskLinks.push({t:"空き家は突然生まれない",u:"https://note.com/shiki_model/n/n717fc34f7801"})
+riskLinks.push({t:"志木モデル完全解説",u:"https://note.com/shiki_model/n/nd532154d4d87"})
+}else{
+riskLinks.push({t:"志木モデルとは",u:"https://note.com/shiki_model"})
+riskLinks.push({t:"空き家予防の考え方",u:"https://note.com/shiki_model/n/n717fc34f7801"})
+}
+}else{
+riskLinks.push({t:"志木モデルとは",u:"https://note.com/shiki_model"})
+riskLinks.push({t:"志木モデル完全解説",u:"https://note.com/shiki_model/n/nd532154d4d87"})
+}
+
+riskLinks.slice(0,2).forEach(l=>{
+html+=`<a class="linkBox" href="${l.u}" target="_blank">${l.t}</a>`
+})
+
+html+=`<a class="linkBox" href="https://note.com/shiki_model" target="_blank">志木モデルnote</a>`
+
+html+=`<button class="restart" onclick="restart()">もう一度チェックする</button>`
+
+app.innerHTML=html
+}
+
+function restart(){
+localStorage.removeItem("shiki_dx_answers")
+answers=[]
+idx=0
+startScreen()
+}
+
+startScreen()
+
+</script>
+</body>
+</html>
